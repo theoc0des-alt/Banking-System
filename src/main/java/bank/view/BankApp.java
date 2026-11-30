@@ -41,10 +41,19 @@ public class BankApp extends Application {
 
     private void showHome() {
         if (loginController.getCurrentRole() == Role.CUSTOMER) {
-            show(new DashboardView(accountController, loginController, this::showLogin).getRoot(), 700, 450);
+            showDashboard();
         } else {
             show(new StaffView(loginController, this::showLogin).getRoot(), 560, 300);
         }
+    }
+
+    private void showDashboard() {
+        show(new DashboardView(accountController, loginController, this::showAccountView, this::showLogin).getRoot(),
+                760, 450);
+    }
+
+    private void showAccountView() {
+        show(new AccountView(accountController, loginController, this::showDashboard).getRoot(), 640, 560);
     }
 
     private void show(Parent root, double width, double height) {

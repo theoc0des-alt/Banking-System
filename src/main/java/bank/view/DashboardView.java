@@ -20,13 +20,15 @@ public class DashboardView {
 
     private final TableView<Account> accountsTable = new TableView<>();
     private final Label welcomeLabel = new Label();
+    private final Button manageButton = new Button("Deposit / Withdraw / History");
     private final Button refreshButton = new Button("Refresh");
     private final Button logoutButton = new Button("Logout");
     private final VBox root = new VBox(12);
     private final AccountController accountController;
     private final String customerId;
 
-    public DashboardView(AccountController accountController, LoginController loginController, Runnable onLogout) {
+    public DashboardView(AccountController accountController, LoginController loginController,
+                         Runnable onManageAccounts, Runnable onLogout) {
         this.accountController = accountController;
         this.customerId = loginController.getCurrentCustomer().getCustomerId();
 
@@ -62,6 +64,7 @@ public class DashboardView {
         accountsTable.getColumns().add(statusColumn);
         VBox.setVgrow(accountsTable, Priority.ALWAYS);
 
+        manageButton.setOnAction(event -> onManageAccounts.run());
         refreshButton.setOnAction(event -> loadAccounts());
         logoutButton.setOnAction(event -> {
             loginController.logout();
@@ -69,7 +72,7 @@ public class DashboardView {
         });
 
         root.setPadding(new Insets(20));
-        root.getChildren().addAll(welcomeLabel, accountsTable, new HBox(10, refreshButton, logoutButton));
+        root.getChildren().addAll(welcomeLabel, accountsTable, new HBox(10, manageButton, refreshButton, logoutButton));
         loadAccounts();
     }
 
