@@ -1,6 +1,7 @@
 package bank.view;
 
 import bank.controller.AccountController;
+import bank.controller.ApplicationController;
 import bank.controller.LoginController;
 import bank.dao.*;
 import bank.model.Role;
@@ -15,6 +16,7 @@ public class BankApp extends Application {
     private Stage stage;
     private LoginController loginController;
     private AccountController accountController;
+    private ApplicationController applicationController;
 
     @Override
     public void start(Stage primaryStage) {
@@ -29,6 +31,7 @@ public class BankApp extends Application {
 
         loginController = new LoginController(customerDao, staffDao);
         accountController = new AccountController(accountDao, transactionDao);
+        applicationController = new ApplicationController(accountDao, customerDao, transactionDao);
 
         stage.setTitle("Banking System");
         showLogin();
@@ -43,17 +46,21 @@ public class BankApp extends Application {
         if (loginController.getCurrentRole() == Role.CUSTOMER) {
             showDashboard();
         } else {
-            show(new StaffView(loginController, this::showLogin).getRoot(), 560, 300);
+            show(new StaffView(loginController, applicationController, this::showLogin).getRoot(), 700, 460);
         }
     }
 
     private void showDashboard() {
-        show(new DashboardView(accountController, loginController, this::showAccountView, this::showLogin).getRoot(),
-                760, 450);
+        show(new DashboardView(accountController, loginController, this::showAccountView,
+                this::showOpenAccountView, this::showLogin).getRoot(), 860, 450);
     }
 
     private void showAccountView() {
         show(new AccountView(accountController, loginController, this::showDashboard).getRoot(), 640, 560);
+    }
+
+    private void showOpenAccountView() {
+        show(new OpenAccountView(applicationController, loginController, this::showDashboard).getRoot(), 560, 640);
     }
 
     private void show(Parent root, double width, double height) {
