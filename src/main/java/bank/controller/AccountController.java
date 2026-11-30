@@ -21,6 +21,7 @@ public class AccountController {
     public double deposit(String accountNumber, double amount) {
         checkAmount(amount);
         Account account = find(accountNumber);
+        requireActive(account);
         account.deposit(amount);
         accountDAO.update(account);
         transactionDAO.save(new Transaction(newId(), "DEPOSIT", amount, accountNumber));
@@ -30,6 +31,7 @@ public class AccountController {
     public double withdraw(String accountNumber, double amount) {
         checkAmount(amount);
         Account account = find(accountNumber);
+        requireActive(account);
         account.withdraw(amount);              // each account type enforces its own rules
         accountDAO.update(account);
         transactionDAO.save(new Transaction(newId(), "WITHDRAWAL", amount, accountNumber));
@@ -46,6 +48,12 @@ public class AccountController {
 
     public List<Transaction> getHistory(String accountNumber) {
         return transactionDAO.findByAccountNumber(accountNumber);
+    }
+
+    private void requireActive(Account account) {
+        if (!"Active".equals(account.getStatus())) {
+            throw new IllegalStateException("This account is not active yet (status: " + account.getStatus() + ")");
+        }
     }
 
     private void checkAmount(double amount) {
