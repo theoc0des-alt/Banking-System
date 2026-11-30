@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import bank.controller.AccountController;
+import bank.controller.ApplicationController;
 import bank.controller.LoginController;
 import bank.dao.AccountDAO;
 import bank.dao.CustomerDAO;
@@ -18,6 +19,7 @@ import bank.dao.JdbcStaffDAO;
 import bank.dao.JdbcTransactionDAO;
 import bank.dao.StaffDAO;
 import bank.dao.TransactionDAO;
+import bank.model.Account;
 import bank.model.ChequeAccount;
 import bank.model.Customer;
 import bank.model.Role;
@@ -100,5 +102,46 @@ class BankIntegrationTest {
         assertNotNull(company);
         assertThrows(IllegalStateException.class,
                 () -> company.addAccount(new ChequeAccount("C-9999", "Gaborone", 0, 500)));
+    }
+
+    @Test
+    void anApplicationMustBeApprovedBeforeTheAccountCanBeUsed() {
+        ApplicationController applications = new ApplicationController(accountDao, customerDao, transactionDao);
+        AccountController accounts = new AccountController(accountDao, transactionDao);
+
+        Account application = applications.submitApplication("CU006", "INVESTMENT", "Gaborone", 1000, 0);
+        String number = application.getAccountNumber();
+        assertEquals("Pending", accountDao.findByAccountNumber(number).getStatus());
+        assertThrows(IllegalStateException.class, () -> accounts.deposit(number, 100));
+        assertThrows(IllegalStateException.class, () -> accounts.withdraw(number, 100));
+        assertEquals(1000, accountDao.findByAccountNumber(number).getBalance(), 0.001);
+
+        applications.approve(number);
+        assertEquals("Active", accountDao.findByAccountNumber(number).getStatus());
+        assertEquals(1100, accounts.deposit(number, 100), 0.001);
+        assertEquals(2, transactionDao.findByAccountNumber(number).size());
+    }
+
+    @Test
+    void aRejectedApplicationCanBeResubmitted() {
+        ApplicationController applications = new ApplicationController(accountDao, customerDao, transactionDao);
+        String number = applications.submitApplication("CU006", "SAVINGS", "Gaborone", 200, 6).getAccountNumber();
+
+        applications.reject(number);
+        assertEquals("Rejected", accountDao.findByAccountNumber(number).getStatus());
+        applications.resubmit(number);
+        assertEquals("Pending", accountDao.findByAccountNumber(number).getStatus());
+    }
+
+    @Test
+    void applicationsFollowTheAccountRules() {
+        ApplicationController applications = new ApplicationController(accountDao, customerDao, transactionDao);
+
+        assertThrows(IllegalStateException.class,
+                () -> applications.submitApplication("CU002", "CHEQUE", "Gaborone", 0, 0));
+        assertEquals("Pending",
+                applications.submitApplication("CU001", "CHEQUE", "Gaborone", 0, 0).getStatus());
+        assertThrows(IllegalArgumentException.class,
+                () -> applications.submitApplication("CU006", "INVESTMENT", "Gaborone", 400, 0));
     }
 }
