@@ -95,6 +95,19 @@ public class JdbcAccountDAO implements AccountDAO {
     }
 
     @Override
+    public String findCustomerId(String accountNumber) {
+        try (Connection c = Database.getConnection();
+             PreparedStatement ps = c.prepareStatement("SELECT customer_id FROM accounts WHERE account_number = ?")) {
+            ps.setString(1, accountNumber);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getString("customer_id") : null;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not read account owner: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
     public void update(Account account) {
         String sql = "UPDATE accounts SET branch = ?, balance = ?, status = ?, overdraft_limit = ? "
                 + "WHERE account_number = ?";

@@ -8,6 +8,7 @@ public interface AccountDAO {
     Account findByAccountNumber(String accountNumber); 
     List<Account> findByCustomerId(String customerId); 
     List<Account> findAll();                         
+    String findCustomerId(String accountNumber);
     void update(Account account);                    
     void delete(String accountNumber);               
 }
