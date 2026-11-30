@@ -9,12 +9,13 @@ import java.sql.Statement;
 
 public class Database {
 
-    private static final String URL = "jdbc:h2:./data/bankdb";
+    // The app uses a file database; the integration test overrides this with an in-memory one
+    private static final String DEFAULT_URL = "jdbc:h2:./data/bankdb";
 
     private Database() { }
 
     public static Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(URL, "sa", "");
+        return DriverManager.getConnection(System.getProperty("bank.db.url", DEFAULT_URL), "sa", "");
     }
 
     // Reads schema.sql and creates the tables if they don't exist yet
