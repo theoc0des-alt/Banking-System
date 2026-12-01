@@ -8,7 +8,6 @@ import bank.model.*;
 public class Main {
     public static void main(String[] args) {
 
-        // Set up the database and add the sample records the first time
         Database.createTables();
         CustomerDAO customerDao = new JdbcCustomerDAO();
         StaffDAO staffDao = new JdbcStaffDAO();

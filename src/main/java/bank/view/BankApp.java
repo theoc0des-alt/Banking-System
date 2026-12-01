@@ -46,7 +46,8 @@ public class BankApp extends Application {
         if (loginController.getCurrentRole() == Role.CUSTOMER) {
             showDashboard();
         } else {
-            show(new StaffView(loginController, applicationController, this::showLogin).getRoot(), 700, 460);
+            show(new StaffView(loginController, applicationController, accountController, this::showLogin)
+                    .getRoot(), 800, 520);
         }
     }
 

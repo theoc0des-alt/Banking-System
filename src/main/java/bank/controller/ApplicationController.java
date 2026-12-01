@@ -128,6 +128,7 @@ public class ApplicationController {
     }
 
     private String nextNumber(String prefix) {
+        // Start above the seeded sample account numbers.
         int highest = 4999;
         for (Account account : accountDAO.findAll()) {
             String number = account.getAccountNumber();

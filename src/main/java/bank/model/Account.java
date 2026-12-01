@@ -31,7 +31,7 @@ public abstract class Account {
     }
 
     public void deposit(double amount, String note) {
-        deposit(amount);   // note is recorded later as a Transaction
+        deposit(amount);
     }
 
     // Abstract: every subclass must write its own version

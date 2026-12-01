@@ -67,15 +67,15 @@ class BankIntegrationTest {
     @Test
     void depositUpdatesTheDatabaseAndRecordsATransaction() {
         LoginController login = new LoginController(customerDao, staffDao);
-        assertTrue(login.login("tshepo", "pass123"));                       // step 1: login
+        assertTrue(login.login("tshepo", "pass123"));
         AccountController controller = new AccountController(accountDao, transactionDao);
 
         double before = accountDao.findByAccountNumber("S-1004").getBalance();
         int historyBefore = transactionDao.findByAccountNumber("S-1004").size();
 
-        double returned = controller.deposit("S-1004", 250);                // step 2: controller -> model
+        double returned = controller.deposit("S-1004", 250);
         assertEquals(before + 250, returned, 0.001);
-        assertEquals(before + 250, accountDao.findByAccountNumber("S-1004").getBalance(), 0.001);   // step 3: database
+        assertEquals(before + 250, accountDao.findByAccountNumber("S-1004").getBalance(), 0.001);
         assertEquals(historyBefore + 1, transactionDao.findByAccountNumber("S-1004").size());
     }
 
@@ -90,7 +90,7 @@ class BankIntegrationTest {
     @Test
     void chequeAccountAllowsAnOverdraftUpToItsLimitOnly() {
         AccountController controller = new AccountController(accountDao, transactionDao);
-        double newBalance = controller.withdraw("C-3003", 3000);            // balance 2200, overdraft limit 2000
+        double newBalance = controller.withdraw("C-3003", 3000);
         assertEquals(-800, newBalance, 0.001);
         assertThrows(IllegalArgumentException.class, () -> controller.withdraw("C-3003", 2000));
         assertEquals(-800, accountDao.findByAccountNumber("C-3003").getBalance(), 0.001);
@@ -143,5 +143,31 @@ class BankIntegrationTest {
                 applications.submitApplication("CU001", "CHEQUE", "Gaborone", 0, 0).getStatus());
         assertThrows(IllegalArgumentException.class,
                 () -> applications.submitApplication("CU006", "INVESTMENT", "Gaborone", 400, 0));
+    }
+
+    @Test
+    void interestPaymentUpdatesTheBalanceAndCanOnlyBeMadeOncePerMonth() {
+        AccountController accounts = new AccountController(accountDao, transactionDao);
+        double before = accountDao.findByAccountNumber("S-1001").getBalance();
+        long interestTransactionsBefore = transactionDao.findByAccountNumber("S-1001").stream()
+                .filter(transaction -> "INTEREST".equals(transaction.getType()))
+                .count();
+
+        assertTrue(accounts.getInterestEligibleAccounts().stream()
+                .anyMatch(account -> "S-1001".equals(account.getAccountNumber())));
+
+        double paid = accounts.payInterest("S-1001");
+        assertEquals(2.50, paid, 0.001);
+        assertEquals(before + paid, accountDao.findByAccountNumber("S-1001").getBalance(), 0.001);
+        assertEquals(interestTransactionsBefore + 1,
+                transactionDao.findByAccountNumber("S-1001").stream()
+                        .filter(transaction -> "INTEREST".equals(transaction.getType()))
+                        .count());
+        assertFalse(accounts.getInterestEligibleAccounts().stream()
+                .anyMatch(account -> "S-1001".equals(account.getAccountNumber())));
+
+        assertThrows(IllegalStateException.class, () -> accounts.payInterest("S-1001"));
+        assertThrows(IllegalStateException.class, () -> accounts.payInterest("C-3003"));
+        assertEquals(before + paid, accountDao.findByAccountNumber("S-1001").getBalance(), 0.001);
     }
 }

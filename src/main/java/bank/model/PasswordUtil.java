@@ -6,7 +6,7 @@ import java.util.HexFormat;
 
 public class PasswordUtil {
 
-    private PasswordUtil() { }   // a utility class: nobody creates objects of it
+    private PasswordUtil() { }
 
     public static String hash(String text) {
         try {

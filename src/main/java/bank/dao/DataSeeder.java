@@ -12,7 +12,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 // Puts the sample records into an empty database (10 customers, 2 staff, 16 accounts, 10 transactions).
-// Every sample customer has the password pass123 and every staff member has staff123.
+
 public class DataSeeder {
 
     private DataSeeder() { }
